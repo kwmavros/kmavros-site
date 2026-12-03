@@ -55,32 +55,34 @@
     li.dataset.flipId = p.id;
     if (p.wide) li.className = 'is-wide';
     var imgs = p.images || [];
+    var tagOpen = p.page
+      ? '<a class="pcard" href="' + esc(p.page) + '">'
+      : '<button class="pcard" type="button" data-id="' + esc(p.id) + '" aria-haspopup="dialog">';
+    var tagClose = p.page ? '</a>' : '</button>';
     li.innerHTML =
-      '<button class="pcard" type="button" data-id="' + esc(p.id) + '" aria-haspopup="dialog">' +
+      tagOpen +
         '<span class="pcard__media">' +
           (imgs[0] ? '<img src="' + esc(imgs[0]) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '">' : '') +
           '<span class="pcard__tag" style="--c:' + c.color + '">' + esc(c.label) + '</span>' +
-          (imgs.length > 1 ? '<span class="pcard__photos">' + imgs.length + ' φωτογραφίες' + (p.page ? ' · αναλυτική μελέτη' : '') + '</span>' : '') +
+          (p.page ? '<span class="pcard__photos">Σχέδια, υπολογισμοί, φωτογραφίες</span>'
+                  : (imgs.length > 1 ? '<span class="pcard__photos">' + imgs.length + ' φωτογραφίες</span>' : '')) +
           '<span class="pcard__view">' + EYE + 'Δείτε το έργο</span>' +
         '</span>' +
         '<span class="pcard__body">' +
           '<h3>' + esc(p.title) + '</h3>' +
           (p.summary ? '<span class="pcard__sum">' + esc(p.summary) + '</span>' : '') +
           '<span class="pcard__meta">' + PIN + esc([p.location, p.year].filter(Boolean).join(' · ')) + '</span>' +
+          '<span class="pcard__go">Δείτε το έργο <span aria-hidden="true">→</span></span>' +
         '</span>' +
-      '</button>';
-    li.querySelector('.pcard').addEventListener('click', function () { openProject(p.id); });
+      tagClose;
+    if (!p.page) li.querySelector('.pcard').addEventListener('click', function () { openProject(p.id); });
     grid.appendChild(li);
   });
   var items = Array.prototype.slice.call(grid.children);
 
-  // entrance
-  if (hasGSAP && !reduced && window.ScrollTrigger) {
-    gsap.set(items, { opacity: 0, y: 40 });
-    ScrollTrigger.batch(items, {
-      start: 'top 92%', once: true,
-      onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out', overwrite: true }); }
-    });
+  // entrance: plays once on load, cards are never left hidden
+  if (hasGSAP && !reduced) {
+    gsap.from(items, { opacity: 0, y: 30, duration: 0.7, stagger: 0.08, ease: 'power3.out', delay: 0.15, clearProps: 'opacity,transform' });
   }
 
   var current = 'all';
